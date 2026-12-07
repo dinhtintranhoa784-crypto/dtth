@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trò chơi Lật Mảnh Ghép – Ôn tập Chương IV: Âm thanh (KHTN 7)</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --accent-gold: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --text-light: #f8fafc;
+      --text-muted: #cbd5e1;
+      --tile-1: linear-gradient(135deg, #2563eb, #1d4ed8);
+      --tile-2: linear-gradient(135deg, #0891b2, #0e7490);
+      --tile-3: linear-gradient(135deg, #7c3aed, #6d28d9);
+      --tile-4: linear-gradient(135deg, #db2777, #be185d);
+      --tile-5: linear-gradient(135deg, #ea580c, #c2410c);
+      --tile-6: linear-gradient(135deg, #059669, #047857);
+      --tile-7: linear-gradient(135deg, #4f46e5, #4338ca);
+      --tile-8: linear-gradient(135deg, #d97706, #b45309);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top left, #1e3a8a 0%, #0f172a 55%, #090d16 100%);
+      color: var(--text-light);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      padding: 12px 20px 14px;
+      gap: 10px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+
+    .title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .title-text h1 {
+      font-size: clamp(18px, 2vw, 25px);
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.15;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .title-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      color: #fff;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+    }
+
+    .btn-slate {
+      background: #334155;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+    }
+
+    /* SCOREBOARD */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .team-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .team-card:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .team-card.active {
+      border-color: var(--accent-gold);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(30, 41, 59, 0.95));
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.3);
+    }
+
+    .team-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .team-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      min-height: 15px;
+    }
+
+    .team-score-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fef08a;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .mini-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* MAIN BOARD */
+    .board-wrapper {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .puzzle-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1220px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      background: #e0f2fe;
+    }
+
+    .secret-picture {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tiles-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.28);
+      transition: background 0.6s ease;
+    }
+
+    .tiles-grid.all-opened {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .tile {
+      position: relative;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.2), 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, visibility 0.5s ease;
+      overflow: hidden;
+    }
+
+    .tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.25), transparent 60%);
+      pointer-events: none;
+    }
+
+    .tile:hover:not(.opened) {
+      transform: scale(0.975);
+      border-color: #fef08a;
+      box-shadow: 0 0 22px rgba(254, 240, 138, 0.55);
+    }
+
+    .tile.opened {
+      transform: perspective(700px) rotateY(90deg) scale(0.8);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .tile[data-id="1"] { background: var(--tile-1); }
+    .tile[data-id="2"] { background: var(--tile-2); }
+    .tile[data-id="3"] { background: var(--tile-3); }
+    .tile[data-id="4"] { background: var(--tile-4); }
+    .tile[data-id="5"] { background: var(--tile-5); }
+    .tile[data-id="6"] { background: var(--tile-6); }
+    .tile[data-id="7"] { background: var(--tile-7); }
+    .tile[data-id="8"] { background: var(--tile-8); }
+
+    .tile-icon {
+      font-size: clamp(32px, 4vw, 52px);
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    }
+
+    .tile-num {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    .tile-hint {
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #f8fafc;
+    }
+
+    /* STATUS BAR */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 22px;
+      padding: 24px 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 12px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: 26px;
+      font-weight: 900;
+      min-width: 72px;
+      text-align: center;
+      padding: 5px 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 2px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .timer-display.warning {
+      border-color: var(--accent-red);
+      color: #fca5a5;
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .question-text {
+      font-size: clamp(20px, 2.3vw, 27px);
+      font-weight: 700;
+      line-height: 1.4;
+      color: #fff;
+    }
+
+    /* Optional visual aid inside question (e.g. Q5 waveform or sound demo) */
+    .visual-aid {
+      background: #0b1220;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: rgba(51, 65, 85, 0.75);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #fff;
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.35;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.35);
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+      color: #fef08a;
+    }
+
+    .option-btn.correct {
+      background: rgba(22, 163, 74, 0.35);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: var(--accent-red);
+      animation: shake 0.35s ease;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: rgba(22, 163, 74, 0.22);
+      border: 1px solid var(--accent-green);
+      color: #dcfce7;
+    }
+
+    .feedback-box.err {
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid var(--accent-red);
+      color: #fee2e2;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .team-selector-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .chip-team {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .chip-team.active {
+      background: var(--accent-gold);
+      color: #0f172a;
+      border-color: var(--accent-gold);
+    }
+
+    /* SECRET REVEAL BANNER */
+    .reveal-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 12px 22px;
+      width: min(92%, 880px);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      z-index: 20;
+    }
+
+    .reveal-banner.show {
+      display: flex;
+      animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translate(-50%, 30px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .reveal-banner h3 {
+      color: #fef08a;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .reveal-banner p {
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    /* CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    @media (max-width: 820px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .scoreboard { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="title-box">
+        <span class="title-badge">KHTN 7 • CHƯƠNG IV</span>
+        <div class="title-text">
+          <h1>TRÒ CHƠI: LẬT MẢNH GHÉP ÂM THANH</h1>
+          <p>Tiết 24: Ôn tập Chương IV – Giải đúng 8 mảnh ghép để khám phá bức tranh bí mật!</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-gold" id="btnGuessSecret" title="Mở bức tranh bí mật và thưởng +20 điểm cho nhóm đoán đúng">
+          🔑 Đoán tranh (+20đ)
+        </button>
+        <button class="btn btn-cyan" id="btnSoundToggle" title="Bật hoặc tắt hiệu ứng âm thanh">
+          🔊 Âm thanh: Bật
+        </button>
+        <button class="btn btn-slate" id="btnFullscreen" title="Phóng to toàn màn hình khi chiếu lên tivi/máy chiếu">
+          ⛶ Toàn màn hình
+        </button>
+        <button class="btn btn-slate" id="btnReset" title="Đóng lại tất cả mảnh ghép và chơi lại từ đầu">
+          ↻ Chơi lại
+        </button>
+      </div>
+    </header>
+
+    <!-- SCOREBOARD -->
+    <section class="scoreboard" id="scoreboard">
+      <div class="team-card active" data-team="0">
+        <div class="team-info">
+          <div class="team-name">🔵 Nhóm 1</div>
+          <div class="team-tag" id="tag-0">★ Đang chọn trả lời</div>
+        </div>
+        <div class="team-score-box">
+          <button class="mini-btn" onclick="adjustScore(event, 0, -5)">−</button>
+          <span class="score-val" id="score-0">0</span>
+          <button class="mini-btn" onclick="adjustScore(event, 0, 5)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card" data-team="1">
+        <div class="team-info">
+          <div class="team-name">🟢 Nhóm 2</div>
+          <div class="team-tag" id="tag-1"></div>
+        </div>
+        <div class="team-score-box">
+          <button class="mini-btn" onclick="adjustScore(event, 1, -5)">−</button>
+          <span class="score-val" id="score-1">0</span>
+          <button class="mini-btn" onclick="adjustScore(event, 1, 5)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card" data-team="2">
+        <div class="team-info">
+          <div class="team-name">🟠 Nhóm 3</div>
+          <div class="team-tag" id="tag-2"></div>
+        </div>
+        <div class="team-score-box">
+          <button class="mini-btn" onclick="adjustScore(event, 2, -5)">−</button>
+          <span class="score-val" id="score-2">0</span>
+          <button class="mini-btn" onclick="adjustScore(event, 2, 5)">+</button>
+        </div>
+      </div>
+
+      <div class="team-card" data-team="3">
+        <div class="team-info">
+          <div class="team-name">🟣 Nhóm 4</div>
+          <div class="team-tag" id="tag-3"></div>
+        </div>
+        <div class="team-score-box">
+          <button class="mini-btn" onclick="adjustScore(event, 3, -5)">−</button>
+          <span class="score-val" id="score-3">0</span>
+          <button class="mini-btn" onclick="adjustScore(event, 3, 5)">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUZZLE STAGE -->
+    <main class="board-wrapper">
+      <div class="puzzle-stage">
+        <!-- SECRET ILLUSTRATION (100% OFFLINE EMBEDDED SVG) -->
+        <svg class="secret-picture" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#bae6fd" />
+              <stop offset="100%" stop-color="#e0f2fe" />
+            </linearGradient>
+            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="100%" stop-color="#16a34a" />
+            </linearGradient>
+            <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569" />
+              <stop offset="100%" stop-color="#1e293b" />
+            </linearGradient>
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#94a3b8" />
+            </linearGradient>
+          </defs>
+
+          <!-- Sky -->
+          <rect width="1200" height="420" fill="url(#skyGrad)" />
+
+          <!-- Sun -->
+          <circle cx="1060" cy="88" r="44" fill="#fde047" />
+          <circle cx="1060" cy="88" r="56" fill="#fef08a" opacity="0.35" />
+
+          <!-- Clouds -->
+          <g fill="#ffffff" opacity="0.9">
+            <ellipse cx="180" cy="85" rx="52" ry="22" />
+            <ellipse cx="215" cy="76" rx="38" ry="20" />
+            <ellipse cx="145" cy="88" rx="32" ry="16" />
+
+            <ellipse cx="830" cy="95" rx="58" ry="22" />
+            <ellipse cx="870" cy="86" rx="40" ry="20" />
+          </g>
+
+          <!-- Banner Title in Sky -->
+          <g transform="translate(310, 22)">
+            <rect x="0" y="0" width="580" height="58" rx="16" fill="#0f172a" opacity="0.88" stroke="#fbbf24" stroke-width="3" />
+            <text x="290" y="38" text-anchor="middle" fill="#fef08a" font-size="25" font-weight="900" font-family="Segoe UI, sans-serif">
+              CHỐNG Ô NHIỄM TIẾNG ỒN – NGÔI TRƯỜNG XANH
+            </text>
+          </g>
+
+          <!-- Ground / Grass -->
+          <rect x="0" y="395" width="1200" height="225" fill="url(#grassGrad)" />
+
+          <!-- Highway on Left -->
+          <polygon points="0,420 430,420 390,620 0,620" fill="url(#roadGrad)" />
+          <line x1="205" y1="440" x2="185" y2="610" stroke="#facc15" stroke-width="8" stroke-dasharray="28,22" />
+
+          <!-- Noisy Truck on Road -->
+          <g transform="translate(55, 375)">
+            <rect x="0" y="25" width="165" height="92" rx="10" fill="#ef4444" stroke="#7f1d1d" stroke-width="3" />
+            <rect x="165" y="50" width="70" height="67" rx="10" fill="#f97316" stroke="#7c2d12" stroke-width="3" />
+            <rect x="180" y="60" width="44" height="28" rx="5" fill="#bae6fd" />
+            <circle cx="45" cy="122" r="22" fill="#0f172a" />
+            <circle cx="45" cy="122" r="9" fill="#94a3b8" />
+            <circle cx="195" cy="122" r="22" fill="#0f172a" />
+            <circle cx="195" cy="122" r="9" fill="#94a3b8" />
+            <text x="82" y="80" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">XE TẢI</text>
+          </g>
+
+          <!-- Red Noisy Sound Waves from Truck -->
+          <g fill="none" stroke="#ef4444" stroke-linecap="round">
+            <path d="M 310 410 Q 345 445 310 480" stroke-width="7" />
+            <path d="M 340 385 Q 388 445 340 505" stroke-width="6" opacity="0.85" />
+            <path d="M 372 360 Q 432 445 372 530" stroke-width="5" opacity="0.65" />
+          </g>
+
+          <!-- Noise Meter Badge (Left - RED) -->
+          <g transform="translate(40, 145)">
+            <rect width="230" height="72" rx="14" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3" />
+            <text x="115" y="30" text-anchor="middle" fill="#fecaca" font-size="16" font-weight="800">NGUỒN GÂY TIẾNG ỒN</text>
+            <text x="115" y="56" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900">🔊 ~ 95 dB (Rất ồn!)</text>
+          </g>
+
+          <!-- Sign 1: NO HORN (Hạn chế nguồn gây ồn) -->
+          <g transform="translate(310, 215)">
+            <rect x="34" y="82" width="12" height="125" fill="#475569" />
+            <circle cx="40" cy="44" r="42" fill="#ffffff" stroke="#dc2626" stroke-width="9" />
+            <!-- Horn silhouette -->
+            <path d="M 20 48 L 46 34 L 46 54 Z" fill="#0f172a" />
+            <circle cx="53" cy="44" r="6" fill="#0f172a" />
+            <line x1="14" y1="18" x2="66" y2="70" stroke="#dc2626" stroke-width="8" />
+            <rect x="-42" y="100" width="164" height="32" rx="8" fill="#1e293b" opacity="0.92" />
+            <text x="40" y="121" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="800">① CẤM BÓP CÒI</text>
+          </g>
+
+          <!-- Barrier 2: SOUNDPROOF WALL (Ngăn cản âm truyền đến tai) -->
+          <g transform="translate(455, 250)">
+            <rect x="0" y="35" width="38" height="255" rx="6" fill="url(#wallGrad)" stroke="#334155" stroke-width="4" />
+            <line x1="8" y1="60" x2="30" y2="60" stroke="#475569" stroke-width="3" />
+            <line x1="8" y1="100" x2="30" y2="100" stroke="#475569" stroke-width="3" />
+            <line x1="8" y1="140" x2="30" y2="140" stroke="#475569" stroke-width="3" />
+            <line x1="8" y1="180" x2="30" y2="180" stroke="#475569" stroke-width="3" />
+            <line x1="8" y1="220" x2="30" y2="220" stroke="#475569" stroke-width="3" />
+            <rect x="-52" y="-12" width="150" height="34" rx="8" fill="#0f172a" opacity="0.92" />
+            <text x="23" y="10" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">② TƯỜNG CÁCH ÂM</text>
+          </g>
+
+          <!-- Barrier 3: GREEN TREES (Phân tán tiếng ồn) -->
+          <g transform="translate(530, 210)">
+            <!-- Tree 1 -->
+            <rect x="40" y="160" width="22" height="145" fill="#78350f" />
+            <circle cx="51" cy="130" r="56" fill="#15803d" />
+            <circle cx="24" cy="148" r="40" fill="#16a34a" />
+            <circle cx="80" cy="145" r="42" fill="#22c55e" />
+            <!-- Tree 2 -->
+            <rect x="135" y="185" width="20" height="130" fill="#78350f" />
+            <circle cx="145" cy="158" r="48" fill="#166534" />
+            <circle cx="120" cy="175" r="34" fill="#16a34a" />
+            <circle cx="170" cy="172" r="36" fill="#22c55e" />
+
+            <rect x="12" y="25" width="175" height="34" rx="8" fill="#0f172a" opacity="0.92" />
+            <text x="100" y="47" text-anchor="middle" fill="#86efac" font-size="13" font-weight="800">③ TRỒNG CÂY XANH</text>
+          </g>
+
+          <!-- Small calm blue sound wave getting through -->
+          <g fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="6,6" opacity="0.75">
+            <path d="M 720 420 Q 735 440 720 460" />
+            <path d="M 740 428 Q 750 440 740 452" />
+          </g>
+
+          <!-- SCHOOL BUILDING ON RIGHT (Quiet Zone) -->
+          <g transform="translate(765, 225)">
+            <!-- Roof -->
+            <polygon points="-15,85 195,5 405,85" fill="#dc2626" stroke="#7f1d1d" stroke-width="4" />
+            <!-- Main Building -->
+            <rect x="10" y="85" width="370" height="235" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="4" />
+            <!-- School Sign -->
+            <rect x="65" y="98" width="260" height="36" rx="8" fill="#1d4ed8" />
+            <text x="195" y="122" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">TRƯỜNG THCS YÊN TĨNH</text>
+
+            <!-- Soundproof Glass Windows + Curtains -->
+            <g>
+              <rect x="38" y="155" width="84" height="68" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-width="4" />
+              <line x1="80" y1="155" x2="80" y2="223" stroke="#0369a1" stroke-width="3" />
+              <!-- Curtain left/right -->
+              <path d="M 40 157 L 56 157 L 48 221 L 40 221 Z" fill="#a855f7" opacity="0.8" />
+              <path d="M 120 157 L 104 157 L 112 221 L 120 221 Z" fill="#a855f7" opacity="0.8" />
+            </g>
+
+            <g>
+              <rect x="268" y="155" width="84" height="68" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-width="4" />
+              <line x1="310" y1="155" x2="310" y2="223" stroke="#0369a1" stroke-width="3" />
+              <path d="M 270 157 L 286 157 L 278 221 L 270 221 Z" fill="#a855f7" opacity="0.8" />
+              <path d="M 350 157 L 334 157 L 342 221 L 350 221 Z" fill="#a855f7" opacity="0.8" />
+            </g>
+
+            <!-- Door -->
+            <rect x="155" y="185" width="80" height="135" rx="6" fill="#92400e" stroke="#451a03" stroke-width="4" />
+            <circle cx="220" cy="255" r="5" fill="#fde047" />
+
+            <!-- Quiet Badge -->
+            <g transform="translate(80, -88)">
+              <rect width="235" height="68" rx="14" fill="#14532d" stroke="#86efac" stroke-width="3" />
+              <text x="118" y="28" text-anchor="middle" fill="#bbf7d0" font-size="15" font-weight="800">CỬA KÍNH + RÈM CÁCH ÂM</text>
+              <text x="118" y="53" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="900">✅ &lt; 45 dB (Yên tĩnh)</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- 8 PUZZLE TILES OVERLAY -->
+        <div class="tiles-grid" id="tilesGrid"></div>
+
+        <!-- REVEAL BANNER -->
+        <div class="reveal-banner" id="revealBanner">
+          <div>
+            <h3>🎉 BỨC TRANH BÍ MẬT: 3 NHÓM BIỆN PHÁP CHỐNG Ô NHIỄM TIẾNG ỒN!</h3>
+            <p>
+              <strong>① Hạn chế nguồn gây ồn</strong> (cấm bóp còi) •
+              <strong>② Ngăn cản lan truyền</strong> (tường cách âm, cửa kính) •
+              <strong>③ Phân tán tiếng ồn</strong> (trồng cây xanh, treo rèm vải).
+              👉 <em>Mời các nhóm bước vào Hoạt động 4: Vận dụng!</em>
+            </p>
+          </div>
+          <button class="btn btn-slate" onclick="document.getElementById('revealBanner').classList.remove('show')">Ẩn khung</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER STATUS -->
+    <footer class="footer-bar">
+      <span>💡 <strong>Mẹo chiếu lớp:</strong> Bấm chọn <strong>Nhóm 1–4</strong> ở thanh trên rồi bấm vào 1 mảnh ghép (hoặc cho cả lớp giơ thẻ A/B/C/D sau 15 giây).</span>
+      <span class="progress-pill" id="progressText">Đã mở: 0 / 8 mảnh ghép</span>
+    </footer>
+  </div>
+
+  <!-- QUESTION MODAL -->
+  <div class="modal-overlay" id="questionModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <span class="q-badge" id="modalBadge">🧩 MẢNH GHÉP SỐ 1</span>
+        <div class="timer-wrap">
+          <div class="timer-display" id="timerDisplay">15s</div>
+          <button class="btn btn-cyan" id="btnStartTimer">▶ Bắt đầu 15s</button>
+          <button class="btn btn-slate" id="btnCloseModal">✕ Đóng</button>
+        </div>
+      </div>
+
+      <div class="question-text" id="questionText"></div>
+
+      <!-- Visual/Audio Aid Container (for Q2 & Q5) -->
+      <div class="visual-aid" id="visualAid" style="display:none;"></div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="modal-footer">
+        <div class="team-selector-inline">
+          <span>Cộng điểm (+10đ) cho:</span>
+          <button class="chip-team" data-inline-team="0">Nhóm 1</button>
+          <button class="chip-team" data-inline-team="1">Nhóm 2</button>
+          <button class="chip-team" data-inline-team="2">Nhóm 3</button>
+          <button class="chip-team" data-inline-team="3">Nhóm 4</button>
+          <button class="chip-team" data-inline-team="-1">Cả lớp</button>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-slate" id="btnShowAnswer">👁 Hiện đáp án</button>
+          <button class="btn btn-green" id="btnFlipTile" style="display:none;">✨ Lật mảnh ghép này!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================
+    // 1. DỮ LIỆU 8 CÂU HỎI TỪ KHBD TIẾT 24
+    // ========================
+    const QUESTIONS = [
+      {
+        id: 1,
+        icon: "🚀",
+        shortLabel: "Môi trường truyền âm",
+        text: "Câu 1: Sóng âm không truyền được trong môi trường nào sau đây?",
+        options: [
+          "Không khí.",
+          "Nước biển.",
+          "Chân không.",
+          "Thanh thép."
+        ],
+        correct: 2, // C
+        explain: "Sóng âm chỉ truyền được trong chất rắn, chất lỏng, chất khí; không truyền được trong chân không vì không có các hạt vật chất dao động."
+      },
+      {
+        id: 2,
+        icon: "🥁",
+        shortLabel: "Độ to – Biên độ",
+        text: "Câu 2: Khi gõ mạnh vào mặt trống, ta nghe thấy tiếng trống to hơn khi gõ nhẹ vì:",
+        options: [
+          "Tần số dao động của mặt trống lớn hơn.",
+          "Mặt trống dao động nhanh hơn.",
+          "Thời gian dao động của mặt trống dài hơn.",
+          "Biên độ dao động của mặt trống lớn hơn."
+        ],
+        correct: 3, // D
+        explain: "Độ to của âm phụ thuộc vào biên độ dao động. Gõ mạnh làm mặt trống dao động với biên độ lớn hơn nên âm phát ra to hơn.",
+        aidType: "loudness"
+      },
+      {
+        id: 3,
+        icon: "🎵",
+        shortLabel: "Độ cao – Tần số",
+        text: "Câu 3: Âm phát ra càng cao (càng bổng) khi:",
+        options: [
+          "Biên độ dao động càng lớn.",
+          "Tần số dao động càng lớn.",
+          "Tần số dao động càng nhỏ.",
+          "Nguồn âm có kích thước lớn."
+        ],
+        correct: 1, // B
+        explain: "Độ cao của âm phụ thuộc vào tần số dao động: tần số càng lớn (dao động càng nhanh) thì âm phát ra càng cao (càng bổng)."
+      },
+      {
+        id: 4,
+        icon: "🐝",
+        shortLabel: "Tính tần số (Hz)",
+        text: "Câu 4: Một con ong mật khi bay đập cánh lên, xuống 3 300 lần trong 10 s. Tần số dao động của cánh ong là:",
+        options: [
+          "330 Hz.",
+          "33 Hz.",
+          "33 000 Hz.",
+          "3 300 Hz."
+        ],
+        correct: 0, // A
+        explain: "Tần số là số dao động trong 1 giây: f = 3 300 / 10 = 330 Hz."
+      },
+      {
+        id: 5,
+        icon: "📈",
+        shortLabel: "Đồ thị sóng âm",
+        text: "Câu 5: Quan sát đường biểu diễn sóng âm trên màn hình dao động kí, khi các đường biểu diễn sít nhau (mau) hơn thì:",
+        options: [
+          "Biên độ sóng âm lớn hơn, âm to hơn.",
+          "Tần số sóng âm nhỏ hơn, âm trầm hơn.",
+          "Tần số sóng âm lớn hơn, âm bổng hơn.",
+          "Biên độ sóng âm nhỏ hơn, âm nhỏ hơn."
+        ],
+        correct: 2, // C
+        explain: "Trên màn hình dao động kí, các đường biểu diễn sít nhau (mau) hơn chứng tỏ số dao động trong 1 giây nhiều hơn → tần số lớn hơn → âm bổng hơn.",
+        aidType: "oscilloscope"
+      },
+      {
+        id: 6,
+        icon: "🏔️",
+        shortLabel: "Tiếng vang",
+        text: "Câu 6: Ta nghe được tiếng vang khi âm phản xạ truyền đến tai ta chậm hơn âm truyền trực tiếp một khoảng thời gian:",
+        options: [
+          "Nhỏ hơn 1/15 giây.",
+          "Lớn hơn 1/15 giây.",
+          "Bằng 1/20 giây.",
+          "Lớn hơn 15 giây."
+        ],
+        correct: 1, // B
+        explain: "Tai người chỉ phân biệt được âm phản xạ và âm trực tiếp (nghe thấy tiếng vang) khi âm phản xạ đến tai chậm hơn âm trực tiếp ít nhất (lớn hơn) 1/15 giây."
+      },
+      {
+        id: 7,
+        icon: "🛋️",
+        shortLabel: "Vật phản xạ âm",
+        text: "Câu 7: Nhóm vật liệu nào sau đây phản xạ âm kém?",
+        options: [
+          "Mặt gương, tấm kim loại, mặt đá hoa.",
+          "Mặt tường gạch, tấm gỗ nhẵn, mặt kính.",
+          "Mặt đá hoa, mặt nước phẳng, tấm thép.",
+          "Ghế đệm mút, tấm xốp, rèm nhung."
+        ],
+        correct: 3, // D
+        explain: "Những vật mềm, xốp, có bề mặt gồ ghề/sần sùi (như ghế đệm mút, tấm xốp, rèm nhung) phản xạ âm kém (hấp thụ âm tốt)."
+      },
+      {
+        id: 8,
+        icon: "🔇",
+        shortLabel: "Chống ô nhiễm tiếng ồn",
+        text: "Câu 8: Biện pháp nào sau đây thuộc nhóm \"ngăn cản bớt sự lan truyền của tiếng ồn đến tai\"?",
+        options: [
+          "Xây dựng hàng rào chống ồn ghép bằng các tấm cách âm ngăn cách khu dân cư với đường cao tốc.",
+          "Treo biển báo \"Cấm sử dụng còi\" gần bệnh viện, trường học.",
+          "Hạn chế sử dụng phương tiện giao thông cá nhân.",
+          "Treo biển \"Đi nhẹ nói khẽ\" ở bệnh viện."
+        ],
+        correct: 0, // A
+        explain: "Hàng rào cách âm chặn trên đường truyền thuộc nhóm \"ngăn cản bớt sự lan truyền của tiếng ồn đến tai\". Các phương án B, C, D thuộc nhóm \"hạn chế nguồn gây tiếng ồn\"."
+      }
+    ];
+
+    // ========================
+    // 2. TRẠNG THÁI TRÒ CHƠI
+    // ========================
+    let scores = [0, 0, 0, 0];
+    let activeTeam = 0; // 0..3 or -1 (cả lớp)
+    let openedTiles = new Set();
+    let currentQuestion = null;
+    let currentSolved = false;
+    let soundEnabled = true;
+    let timerInterval = null;
+    let timeLeft = 15;
+
+    // ========================
+    // 3. WEB AUDIO API (100% OFFLINE SOUND EFFECTS + MINH HỌA ÂM THANH THẬT)
+    // ========================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.25, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxClick() { playTone(520, 0.08, "triangle", 0.16); }
+    function sfxTick() { playTone(880, 0.05, "square", 0.08); }
+    function sfxTimeUp() {
+      playTone(300, 0.22, "sawtooth", 0.2, 0);
+      playTone(220, 0.35, "sawtooth", 0.2, 0.22);
+    }
+    function sfxCorrect() {
+      playTone(523.25, 0.14, "triangle", 0.24, 0);
+      playTone(659.25, 0.14, "triangle", 0.24, 0.12);
+      playTone(783.99, 0.28, "triangle", 0.28, 0.24);
+    }
+    function sfxWrong() {
+      playTone(240, 0.18, "sawtooth", 0.2, 0);
+      playTone(185, 0.26, "sawtooth", 0.2, 0.16);
+    }
+    function sfxFlip() {
+      playTone(440, 0.1, "sine", 0.18, 0);
+      playTone(660, 0.18, "sine", 0.2, 0.08);
+    }
+    function sfxVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.25, "triangle", 0.25, i * 0.11);
+      });
+    }
+
+    // Minh họa âm thanh vật lí thật (Câu 2 & Câu 5)
+    function playDemoLoudness(isLoud) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+      const peak = isLoud ? 0.6 : 0.1;
+      gain.gain.setValueAtTime(peak, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.42);
+    }
+
+    function playDemoPitch(isHigh) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isHigh ? 780 : 220, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.28, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.68);
+    }
+
+    // ========================
+    // 4. DỰNG LƯỚI 8 MẢNH GHÉP
+    // ========================
+    const tilesGrid = document.getElementById("tilesGrid");
+    const progressText = document.getElementById("progressText");
+    const revealBanner = document.getElementById("revealBanner");
+
+    function renderTiles() {
+      tilesGrid.innerHTML = "";
+      QUESTIONS.forEach((q) => {
+        const tile = document.createElement("div");
+        tile.className = "tile" + (openedTiles.has(q.id) ? " opened" : "");
+        tile.dataset.id = q.id;
+        tile.innerHTML = `
+          <div class="tile-icon">${q.icon}</div>
+          <div class="tile-num">MẢNH ${q.id}</div>
+          <div class="tile-hint">${q.shortLabel}</div>
+        `;
+        tile.addEventListener("click", () => {
+          if (openedTiles.has(q.id)) return;
+          sfxClick();
+          openQuestionModal(q);
+        });
+        tilesGrid.appendChild(tile);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = openedTiles.size;
+      progressText.textContent = `Đã mở: ${count} / 8 mảnh ghép`;
+      if (count === QUESTIONS.length) {
+        tilesGrid.classList.add("all-opened");
+        revealBanner.classList.add("show");
+      } else {
+        tilesGrid.classList.remove("all-opened");
+      }
+    }
+
+    // ========================
+    // 5. BẢNG ĐIỂM 4 NHÓM
+    // ========================
+    function setActiveTeam(idx) {
+      activeTeam = idx;
+      document.querySelectorAll(".team-card").forEach((card, i) => {
+        card.classList.toggle("active", i === idx);
+        document.getElementById(`tag-${i}`).textContent = i === idx ? "★ Đang chọn trả lời" : "";
+      });
+      document.querySelectorAll(".chip-team").forEach((chip) => {
+        chip.classList.toggle("active", Number(chip.dataset.inlineTeam) === idx);
+      });
+    }
+
+    function renderScores() {
+      scores.forEach((val, i) => {
+        document.getElementById(`score-${i}`).textContent = val;
+      });
+    }
+
+    window.adjustScore = function(e, idx, delta) {
+      e.stopPropagation();
+      scores[idx] = Math.max(0, scores[idx] + delta);
+      renderScores();
+      sfxClick();
+    };
+
+    document.querySelectorAll(".team-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        sfxClick();
+        setActiveTeam(Number(card.dataset.team));
+      });
+    });
+
+    document.querySelectorAll(".chip-team").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        sfxClick();
+        setActiveTeam(Number(chip.dataset.inlineTeam));
+      });
+    });
+
+    // ========================
+    // 6. MODAL CÂU HỎI & ĐẾM NGƯỢC 15 GIÂY
+    // ========================
+    const modal = document.getElementById("questionModal");
+    const modalBadge = document.getElementById("modalBadge");
+    const questionText = document.getElementById("questionText");
+    const visualAid = document.getElementById("visualAid");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const btnStartTimer = document.getElementById("btnStartTimer");
+    const btnFlipTile = document.getElementById("btnFlipTile");
+    const btnShowAnswer = document.getElementById("btnShowAnswer");
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerDisplay.classList.remove("warning");
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timeLeft = 15;
+      timerDisplay.textContent = "15s";
+      btnStartTimer.textContent = "▶ Bắt đầu 15s";
+    }
+
+    function startTimer() {
+      if (timerInterval) {
+        stopTimer();
+        btnStartTimer.textContent = "▶ Tiếp tục";
+        return;
+      }
+      if (timeLeft <= 0) timeLeft = 15;
+      btnStartTimer.textContent = "⏸ Tạm dừng";
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `${timeLeft}s`;
+        if (timeLeft <= 5 && timeLeft > 0) {
+          timerDisplay.classList.add("warning");
+          sfxTick();
+        }
+        if (timeLeft <= 0) {
+          stopTimer();
+          timerDisplay.textContent = "Hết giờ!";
+          btnStartTimer.textContent = "↻ Chạy lại";
+          sfxTimeUp();
+        }
+      }, 1000);
+    }
+
+    btnStartTimer.addEventListener("click", startTimer);
+
+    function openQuestionModal(q) {
+      currentQuestion = q;
+      currentSolved = false;
+      resetTimer();
+
+      modalBadge.textContent = `${q.icon} MẢNH GHÉP SỐ ${q.id} — ${q.shortLabel.toUpperCase()}`;
+      questionText.textContent = q.text;
+      feedbackBox.className = "feedback-box";
+      feedbackBox.innerHTML = "";
+      btnFlipTile.style.display = "none";
+      btnShowAnswer.style.display = "inline-flex";
+
+      // Visual/Audio aid for Q2 & Q5
+      if (q.aidType === "loudness") {
+        visualAid.style.display = "flex";
+        visualAid.innerHTML = `
+          <span style="color:#cbd5e1;font-size:15px;">🥁 <strong>Nghe minh họa tiếng trống:</strong></span>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-cyan" onclick="playDemoLoudness(false)">🔈 Gõ nhẹ (biên độ nhỏ)</button>
+            <button class="btn btn-gold" onclick="playDemoLoudness(true)">🔊 Gõ mạnh (biên độ lớn)</button>
+          </div>
+        `;
+      } else if (q.aidType === "oscilloscope") {
+        visualAid.style.display = "flex";
+        visualAid.innerHTML = `
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;width:100%;justify-content:space-between;">
+            <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+              <div style="text-align:center;">
+                <svg width="175" height="62" viewBox="0 0 180 64" style="background:#020617;border-radius:8px;border:1px solid #334155;">
+                  <line x1="0" y1="32" x2="180" y2="32" stroke="#334155" stroke-dasharray="4,4"/>
+                  <path d="M0,32 Q22,6 45,32 T90,32 T135,32 T180,32" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                </svg>
+                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Đường biểu diễn thưa</div>
+              </div>
+              <div style="text-align:center;">
+                <svg width="175" height="62" viewBox="0 0 180 64" style="background:#020617;border-radius:8px;border:1px solid #334155;">
+                  <line x1="0" y1="32" x2="180" y2="32" stroke="#334155" stroke-dasharray="4,4"/>
+                  <path d="M0,32 Q9,6 18,32 T36,32 T54,32 T72,32 T90,32 T108,32 T126,32 T144,32 T162,32 T180,32" fill="none" stroke="#facc15" stroke-width="3"/>
+                </svg>
+                <div style="font-size:12px;color:#fde047;margin-top:2px;">Đường biểu diễn sít (mau) hơn</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-cyan" onclick="playDemoPitch(false)">🔉 Nghe sóng thưa</button>
+              <button class="btn btn-gold" onclick="playDemoPitch(true)">🔊 Nghe sóng sít nhau</button>
+            </div>
+          </div>
+        `;
+      } else {
+        visualAid.style.display = "none";
+        visualAid.innerHTML = "";
+      }
+
+      // Render 4 options
+      const letters = ["A", "B", "C", "D"];
+      optionsGrid.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleSelectOption(idx, btn));
+        optionsGrid.appendChild(btn);
+      });
+
+      setActiveTeam(activeTeam);
+      modal.classList.add("show");
+    }
+
+    function handleSelectOption(idx, btnEl) {
+      if (currentSolved) return;
+      const q = currentQuestion;
+      const letters = ["A", "B", "C", "D"];
+
+      if (idx === q.correct) {
+        currentSolved = true;
+        stopTimer();
+        btnEl.classList.add("correct");
+        document.querySelectorAll(".option-btn").forEach((b) => (b.disabled = true));
+        sfxCorrect();
+
+        let bonusText = "";
+        if (activeTeam >= 0) {
+          scores[activeTeam] += 10;
+          renderScores();
+          bonusText = ` (Cộng <strong>+10 điểm</strong> cho <strong>Nhóm ${activeTeam + 1}</strong>!)`;
+        } else {
+          bonusText = " (Cả lớp tuyệt vời!)";
+        }
+
+        feedbackBox.className = "feedback-box show ok";
+        feedbackBox.innerHTML = `✅ <strong>Chính xác! Đáp án ${letters[q.correct]}.</strong>${bonusText}<br/>💡 <em>Giải thích:</em> ${q.explain}`;
+        btnFlipTile.style.display = "inline-flex";
+        btnShowAnswer.style.display = "none";
+      } else {
+        btnEl.classList.add("wrong");
+        btnEl.disabled = true;
+        sfxWrong();
+        feedbackBox.className = "feedback-box show err";
+        feedbackBox.innerHTML = `❌ <strong>Chưa chính xác!</strong> Mời nhóm khác giành quyền trả lời hoặc chọn lại đáp án khác.`;
+      }
+    }
+
+    btnShowAnswer.addEventListener("click", () => {
+      if (!currentQuestion || currentSolved) return;
+      currentSolved = true;
+      stopTimer();
+      const q = currentQuestion;
+      const letters = ["A", "B", "C", "D"];
+      const btns = document.querySelectorAll(".option-btn");
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correct) b.classList.add("correct");
+      });
+      sfxFlip();
+      feedbackBox.className = "feedback-box show ok";
+      feedbackBox.innerHTML = `👁 <strong>Đáp án đúng: ${letters[q.correct]}.</strong><br/>💡 <em>Giải thích:</em> ${q.explain}`;
+      btnFlipTile.style.display = "inline-flex";
+      btnShowAnswer.style.display = "none";
+    });
+
+    btnFlipTile.addEventListener("click", () => {
+      if (!currentQuestion) return;
+      const id = currentQuestion.id;
+      modal.classList.remove("show");
+      stopTimer();
+      openedTiles.add(id);
+      const tileEl = document.querySelector(`.tile[data-id="${id}"]`);
+      if (tileEl) tileEl.classList.add("opened");
+      sfxFlip();
+      updateProgress();
+
+      if (openedTiles.size === QUESTIONS.length) {
+        setTimeout(() => {
+          sfxVictory();
+          launchConfetti();
+        }, 350);
+      }
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      modal.classList.remove("show");
+      stopTimer();
+    });
+
+    // ========================
+    // 7. CÁC NÚT ĐIỀU KHIỂN CHUNG
+    // ========================
+    document.getElementById("btnGuessSecret").addEventListener("click", () => {
+      const teamLabel = activeTeam >= 0 ? `Nhóm ${activeTeam + 1}` : "Cả lớp";
+      const ok = confirm(
+        `Mở toàn bộ bức tranh bí mật ngay bây giờ?\n` +
+        (activeTeam >= 0 ? `(Sẽ cộng thưởng +20 điểm cho ${teamLabel})` : `(Không cộng điểm riêng nhóm)`)
+      );
+      if (!ok) return;
+
+      if (activeTeam >= 0) {
+        scores[activeTeam] += 20;
+        renderScores();
+      }
+      QUESTIONS.forEach((q) => openedTiles.add(q.id));
+      document.querySelectorAll(".tile").forEach((t) => t.classList.add("opened"));
+      updateProgress();
+      sfxVictory();
+      launchConfetti();
+    });
+
+    document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+      if (soundEnabled) sfxClick();
+    });
+
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("Đóng lại tất cả 8 mảnh ghép và đặt lại điểm về 0?")) return;
+      openedTiles.clear();
+      scores = [0, 0, 0, 0];
+      renderScores();
+      revealBanner.classList.remove("show");
+      renderTiles();
+      sfxClick();
+    });
+
+    // ========================
+    // 8. HIỆU ỨNG PHÁO HOA KHI MỞ TRANH
+    // ========================
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx2d = canvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#fbbf24", "#38bdf8", "#4ade80", "#f472b6", "#f97316", "#a855f7"];
+      confettiPieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        w: 8 + Math.random() * 7,
+        h: 10 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      function loop() {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx2d.save();
+          ctx2d.translate(p.x, p.y);
+          ctx2d.rotate((p.rot * Math.PI) / 180);
+          ctx2d.fillStyle = p.color;
+          ctx2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx2d.restore();
+        });
+        frames++;
+        if (frames < 190) {
+          confettiAnim = requestAnimationFrame(loop);
+        } else {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      loop();
+    }
+
+    // Khởi tạo
+    renderTiles();
+    renderScores();
+  </script>
+</body>
+</html>
